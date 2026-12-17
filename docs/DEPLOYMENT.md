@@ -19,6 +19,33 @@ installation process intended for eventual public releases.
 
 All examples will use site-independent configuration.
 
+## Deployment checklist
+
+Installation and deployment are separate operations.
+
+Complete the following steps in order:
+
+- [ ] Install the build prerequisites.
+- [ ] Run the NewTalk installation script.
+- [ ] Choose xinetd or systemd socket activation.
+- [ ] Configure the NTALK daemon.
+- [ ] Configure NAT arguments if required.
+- [ ] Start the socket or service.
+- [ ] Verify that UDP port 518 is listening.
+- [ ] Verify active login sessions and terminal message permissions.
+- [ ] Test a local conversation.
+- [ ] Configure host and network firewall access if required.
+- [ ] Configure router port forwarding if required.
+- [ ] Test remote conversations in both directions.
+
+For initial testing, bind the daemon to localhost.
+Only permit external access after local testing succeeds.
+
+The examples below assume the default TCP listener range
+of 62000-62007. If the installer preserved a different
+existing range, adjust the daemon and firewall configuration
+to match.
+
 ## Verified deployment configurations
 
 NewTalk has been successfully deployed on Ubuntu 24.04 LTS
@@ -159,6 +186,37 @@ Add source-address restrictions for initial testing and ensure
 the existing forward filter permits the intended traffic.
 
 No protocol-specific NAT helper is required.
+
+### Local conversation test
+
+Before testing across the Internet, verify that NewTalk
+works between two login sessions on the same machine.
+
+In each terminal, run:
+
+    tty
+    who
+    mesg y
+
+Both terminals should correspond to active login sessions.
+
+For example, if the local username is localuser and the
+receiving terminal is /dev/pts/2:
+
+Terminal 1:
+
+    ytalk -h 127.0.0.1 'localuser@127.0.0.1#pts/2'
+
+Terminal 2:
+
+    ytalk -h 127.0.0.1 localuser@127.0.0.1
+
+Substitute the actual username and receiving terminal.
+
+Verify that notifications arrive, both users can exchange
+text, and conversations terminate cleanly.
+
+No router port forwarding is needed for this local test.
 
 ### Normal usage
 

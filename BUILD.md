@@ -122,5 +122,36 @@ The script builds as a normal user and uses sudo only for
 installation. It preserves existing global port configuration
 and backs up previously installed local binaries.
 
-Service activation and firewall configuration are performed
-separately using docs/DEPLOYMENT.md.
+### What the installer does
+
+- Builds YTalk and Netkit-NTalk as an unprivileged user.
+- Stores build artifacts under build/install/.
+- Installs YTalk as /usr/local/bin/ytalk.
+- Installs talkd as /usr/local/libexec/newtalk/in.ntalkd.
+- Installs binaries with root ownership and mode 0755.
+- Makes numbered backups of existing destination binaries.
+- With --nat, adds TCP ports 62000-62007 to the global
+  YTalk configuration if no port range is already configured.
+- Checks the installed YTalk version.
+
+### What the installer does not do
+
+- Install prerequisite packages.
+- Create service accounts.
+- Install or configure xinetd or systemd services.
+- Start, stop, or restart network services.
+- Configure the daemon's public address or NAT translation.
+- Modify host firewalls or router port forwarding.
+- Modify individual users' configuration files.
+- Change terminal message permissions.
+- Replace distribution-managed binaries.
+- Install manual pages or the traditional Netkit talk client.
+- Run the regression test suite.
+
+Running without --nat leaves existing TCP listener
+configuration untouched.
+
+**Successful installation does not mean NewTalk is ready
+to accept connections.** Service activation and network
+configuration must be completed separately using the
+[Deployment Guide](docs/DEPLOYMENT.md).

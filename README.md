@@ -45,8 +45,29 @@ On Amazon Linux 2023:
     sudo dnf install gcc gcc-c++ make cmake ncurses-devel
     ./scripts/install.sh --nat --without-tcp-wrappers
 
-See the deployment documentation for service activation
-and firewall configuration.
+## Installation is not deployment
+
+**The installation script does not activate any network services.**
+
+It builds and installs the YTalk client and NTALK daemon.
+The optional --nat argument configures a TCP listener range
+but does not configure the daemon itself or modify firewalls.
+
+Before NewTalk can be used, an administrator must:
+
+1. Configure talkd using xinetd or systemd socket activation.
+2. Configure the public address and TCP port range when using NAT.
+3. Start the configured service.
+4. Enable terminal messages on participating login sessions.
+5. Verify local conversations.
+6. Configure firewall access and router port forwarding if required.
+7. Test conversations with a remote host.
+
+See the [Deployment Guide](docs/DEPLOYMENT.md) for complete
+configuration examples and verification commands.
+
+For details of what the installer changes, see
+[Build Instructions](BUILD.md).
 
 ## Scope and limitations
 
