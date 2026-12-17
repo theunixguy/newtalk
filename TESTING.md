@@ -250,7 +250,7 @@ YTalk itself was not sanitizer-instrumented in these tests.
 
 ### First successful Internet deployment — 2026-12-17
 
-Source revision tested: 4cc8728.
+Source revision tested: `4cc8728` (equivalent to `89aeae5` following Git author identity normalization).
 
 - Ubuntu 24.04 LTS workstation behind MikroTik RouterOS NAT.
 - Amazon Linux 2023 cloud instance behind AWS public IPv4 NAT.
