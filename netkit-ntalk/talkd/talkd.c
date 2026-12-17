@@ -317,6 +317,7 @@ do_one_packet(void)
 		memset(&mp->addr, 0, sizeof(mp->addr));
 	}
 
+	memset(&response, 0, sizeof(response));
 	process_request(mp, &response, theirhost);
 
 	/* can block here, is this what I want? */
