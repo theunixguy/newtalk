@@ -31,3 +31,34 @@ Compiler warnings include ignored write() return values
 and potential format string truncation.
 
 Runtime testing has not yet been performed.
+
+## Netkit-NTalk 0.17-18
+
+Additional dependencies:
+
+    sudo apt install cmake libwrap0-dev
+
+Build from the repository root:
+
+    cmake -S netkit-ntalk -B build/netkit-ntalk-debian
+    cmake --build build/netkit-ntalk-debian
+
+Resulting executables:
+
+    build/netkit-ntalk-debian/talk/netkit-ntalk
+    build/netkit-ntalk-debian/talkd/in.ntalkd
+
+## Netkit baseline results
+
+2026-12-17: Built successfully using GCC 13.3.0 and
+the Debian 0.17-18 patch series.
+
+The pristine upstream build failed due to missing time.h.
+
+Known compiler warnings in talkd/process.c:
+- strcmp() reading a potentially non-null-terminated ut_line.
+- strcpy() reading a potentially non-null-terminated ut_line.
+
+These warnings require review before Internet deployment.
+
+No NewTalk-specific source modifications have been made.
