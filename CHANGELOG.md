@@ -51,3 +51,9 @@
 - Limit notifications per source IP, per recipient, and globally.
 - Use monotonic time and fixed-size accounting tables.
 - Preserve compatibility with existing talk and YTalk clients.
+
+- Limit the invitation table to 1,024 active entries.
+- Reclaim expired entries before enforcing capacity.
+- Maintain entry accounting across deletion and expiration.
+- Return a protocol failure instead of terminating on allocation failure.
+- Prevent terminal announcements when invitation insertion fails.

@@ -280,6 +280,8 @@ do_announce(CTL_MSG *mp, CTL_RESPONSE *rp, const char *fromhost)
 			return;
 		}
 		insert_table(mp, rp);
+		if (rp->answer != SUCCESS)
+			return;
 		rp->answer = announce(mp, fromhost);
 		return;
 	}

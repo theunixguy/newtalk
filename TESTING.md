@@ -207,3 +207,15 @@ Unit test results:
 
 All seven standard NAT laboratory tests passed.
 Live notification rate-limit integration testing remains pending.
+
+### Invitation table resource limits — 2026-12-17
+
+- Maximum configured capacity: PASS
+- Reject additional invitations when full: PASS
+- Preserve existing invitations: PASS
+- Release capacity on deletion: PASS
+- Release capacity on expiration: PASS
+- Entry accounting after complete cleanup: PASS
+- All eight NAT laboratory tests passed.
+
+Existing diagnostic logging write warnings remain in print.c.

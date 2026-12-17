@@ -67,7 +67,10 @@ typedef struct table_entry {
 	time_t time;
 } TABLE_ENTRY;
 
+#define MAX_INVITATIONS 1024
+
 static TABLE_ENTRY *table = NULL;
+static unsigned int table_count;
 
 /*
  * Generate a unique non-zero sequence number
@@ -101,6 +104,7 @@ deleteit(TABLE_ENTRY *ptr)
 		ptr->next->last = ptr->last;
 	}
 	free(ptr);
+	table_count--;
 }
 
 /*
@@ -181,15 +185,23 @@ insert_table(CTL_MSG *request, CTL_RESPONSE *response)
 {
 	TABLE_ENTRY *ptr;
 
-	request->id_num = new_id();
-	response->id_num = htonl(request->id_num);
+	/* Reclaim expired entries before enforcing the limit. */
+	expire();
 
-	/* insert a new entry into the top of the list */
+	response->id_num = htonl(0);
+	response->answer = FAILED;
+
+	if (table_count >= MAX_INVITATIONS)
+		return;
+
 	ptr = malloc(sizeof(TABLE_ENTRY));
 	if (ptr == NULL) {
 		syslog(LOG_ERR, "insert_table: Out of memory");
-		_exit(1);
+		return;
 	}
+
+	request->id_num = new_id();
+	response->id_num = htonl(request->id_num);
 	ptr->time = time(NULL);
 	ptr->request = *request;
 
@@ -199,6 +211,8 @@ insert_table(CTL_MSG *request, CTL_RESPONSE *response)
 	}
 	ptr->last = NULL;
 	table = ptr;
+	table_count++;
+	response->answer = SUCCESS;
 }
 
 /*
