@@ -46,3 +46,8 @@
 - Handle partial and failed writes.
 - Close terminal descriptors on error.
 - Filter the ASCII DEL character from notifications.
+
+- Add automatic announcement rate limiting.
+- Limit notifications per source IP, per recipient, and globally.
+- Use monotonic time and fixed-size accounting tables.
+- Preserve compatibility with existing talk and YTalk clients.

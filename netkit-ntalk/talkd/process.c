@@ -57,6 +57,7 @@ char rcsid[] =
 #include <string.h>
 /* #include <paths.h> <---- unused? */
 #include <utmp.h>
+#include <time.h>
 #include "prot_talkd.h"
 #include "proto.h"
 
@@ -168,6 +169,93 @@ find_user(const char *name, char *tty)
 	return !found ? NOT_HERE : (!ok ? PERMISSION_DENIED : SUCCESS);
 }
 
+/*
+ * Bound terminal notifications without changing the wire protocol.
+ * Fixed-size tables bound memory usage.
+ */
+#define ANNOUNCE_WINDOW          60
+#define ANNOUNCE_SOURCE_LIMIT     6
+#define ANNOUNCE_RECIPIENT_LIMIT 12
+#define ANNOUNCE_GLOBAL_LIMIT    60
+
+static struct {
+	u_int32_t address;
+	unsigned int count;
+} announce_sources[ANNOUNCE_GLOBAL_LIMIT];
+
+static struct {
+	char name[NAME_SIZE];
+	unsigned int count;
+} announce_recipients[ANNOUNCE_GLOBAL_LIMIT];
+
+static unsigned int source_used;
+static unsigned int recipient_used;
+static unsigned int announce_count;
+static time_t announce_window_start;
+static int announce_window_started;
+
+static int
+allow_announce(const CTL_MSG *mp)
+{
+	struct timespec now;
+	unsigned int i, j;
+
+	if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
+		return 0;
+
+	if (!announce_window_started ||
+	    now.tv_sec - announce_window_start >= ANNOUNCE_WINDOW) {
+		announce_window_start = now.tv_sec;
+		announce_window_started = 1;
+		source_used = 0;
+		recipient_used = 0;
+		announce_count = 0;
+	}
+
+	if (announce_count >= ANNOUNCE_GLOBAL_LIMIT)
+		return 0;
+
+	for (i = 0; i < source_used; i++)
+		if (announce_sources[i].address == mp->ctl_addr.ta_addr)
+			break;
+
+	if (i < source_used &&
+	    announce_sources[i].count >= ANNOUNCE_SOURCE_LIMIT)
+		return 0;
+
+	for (j = 0; j < recipient_used; j++)
+		if (strcmp(announce_recipients[j].name, mp->r_name) == 0)
+			break;
+
+	if (j < recipient_used &&
+	    announce_recipients[j].count >= ANNOUNCE_RECIPIENT_LIMIT)
+		return 0;
+
+	if (i == source_used) {
+		if (source_used >= ANNOUNCE_GLOBAL_LIMIT)
+			return 0;
+		announce_sources[i].address = mp->ctl_addr.ta_addr;
+		announce_sources[i].count = 0;
+		source_used++;
+	}
+
+	if (j == recipient_used) {
+		if (recipient_used >= ANNOUNCE_GLOBAL_LIMIT)
+			return 0;
+		memcpy(announce_recipients[j].name, mp->r_name,
+		       NAME_SIZE);
+		announce_recipients[j].name[NAME_SIZE - 1] = 0;
+		announce_recipients[j].count = 0;
+		recipient_used++;
+	}
+
+	announce_sources[i].count++;
+	announce_recipients[j].count++;
+	announce_count++;
+
+	return 1;
+}
+
 static void
 do_announce(CTL_MSG *mp, CTL_RESPONSE *rp, const char *fromhost)
 {
@@ -187,6 +275,10 @@ do_announce(CTL_MSG *mp, CTL_RESPONSE *rp, const char *fromhost)
 	}
 	ptr = find_request(mp);
 	if (ptr == NULL) {
+		if (!allow_announce(mp)) {
+			rp->answer = FAILED;
+			return;
+		}
 		insert_table(mp, rp);
 		rp->answer = announce(mp, fromhost);
 		return;
@@ -206,6 +298,10 @@ do_announce(CTL_MSG *mp, CTL_RESPONSE *rp, const char *fromhost)
 		 * This is an explicit re-announce, so update the id_num
 		 * field to avoid duplicates and re-announce the talk.
 		 */
+		if (!allow_announce(mp)) {
+			rp->answer = FAILED;
+			return;
+		}
 		ptr->id_num = new_id();
 		rp->id_num = htonl(ptr->id_num);
 		rp->answer = announce(mp, fromhost);

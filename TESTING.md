@@ -191,3 +191,19 @@ hosts file resolved the delay without application changes.
 - External incoming notification delivered successfully.
 - Traditional announcement appearance preserved.
 - Blocked terminal and partial-write conditions not yet tested.
+
+### Announcement rate limiting — 2026-12-17
+
+Default limits per 60-second fixed window:
+- Per-source IP: 6
+- Per-recipient: 12
+- Global: 60
+
+Unit test results:
+- Per-source limit: PASS
+- Per-recipient limit: PASS
+- Global limit: PASS
+- Window reset: PASS
+
+All seven standard NAT laboratory tests passed.
+Live notification rate-limit integration testing remains pending.
