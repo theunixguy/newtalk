@@ -65,3 +65,20 @@ Both clients must use consistent addressing when the
 development daemon is bound exclusively to loopback.
 
 No NewTalk-specific source modifications were required.
+
+## Test 003 - Configurable TCP listener range
+
+Date: 2026-12-17
+Configuration: tcp-port-range 62000 62007
+
+Results:
+- Auto-invitation listener allocated TCP 62000.
+- Conversation listener allocated TCP 62001.
+- Second YTalk instance skipped occupied ports and used TCP 62002.
+- Bidirectional conversation established successfully.
+- Seven invalid configuration cases rejected with exit status 1.
+- Exhausted port range returned EADDRINUSE without fallback.
+- Explicit 0 0 configuration restored ephemeral port allocation.
+- Configured and default-mode clients communicated successfully.
+
+Result: PASS

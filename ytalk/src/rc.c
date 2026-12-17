@@ -166,7 +166,21 @@ read_rcfile(fname)
 		if (w == NULL || *w == '#')
 			continue;
 
-		if (strcmp(w, "readdress") == 0) {
+		if (strcmp(w, "tcp-port-range") == 0) {
+			arg1 = get_word(&ptr);
+			arg2 = get_word(&ptr);
+			arg3 = get_word(&ptr);
+			if (arg2 == NULL ||
+			    (arg3 != NULL && *arg3 != '#') ||
+			    set_tcp_port_range(arg1, arg2) < 0) {
+				fprintf(stderr,
+				    "%s: invalid tcp-port-range at line %d\n",
+				    fname, line_no);
+				free_mem(buf);
+				fclose(fp);
+				exit(YTE_INIT);
+			}
+		} else if (strcmp(w, "readdress") == 0) {
 			arg1 = get_word(&ptr);
 			arg2 = get_word(&ptr);
 			arg3 = get_word(&ptr);

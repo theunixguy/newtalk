@@ -37,4 +37,21 @@ No changes to TALK or NTALK packet formats.
 Peers behind NAT may require their own compatible configuration.
 Legacy daemon UDP reply behavior requires separate testing.
 
-This is an initial design, not yet an implemented feature.
+The client listener feature is implemented. Daemon address rewriting remains planned.
+
+## Client configuration
+
+Add to ~/.ytalkrc:
+
+    tcp-port-range 62000 62007
+
+Valid listener ports are 1024-65535.
+
+Both endpoints are inclusive. Occupied ports are skipped.
+If the range is exhausted, allocation fails without fallback.
+
+To explicitly restore default ephemeral port allocation:
+
+    tcp-port-range 0 0
+
+UDP control sockets are unaffected.

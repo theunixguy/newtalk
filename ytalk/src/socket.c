@@ -66,7 +66,67 @@ static readdr *readdr_list = NULL;	/* list of re-addresses */
 #define IN_PORT(s)	((s).sin_port)
 #define SOCK_EQUAL(s,c)	(IN_PORT(s) == IN_PORT(c) && IN_ADDR(s) == IN_ADDR(c))
 
+/* Configured TCP listener range; zero means use ephemeral ports. */
+static unsigned int tcp_port_first = 0;
+static unsigned int tcp_port_last = 0;
+
+int
+set_tcp_port_range(const char *first, const char *last)
+{
+	unsigned long lo, hi;
+	char *end;
+
+	if (first == NULL || last == NULL ||
+	    *first < '0' || *first > '9' ||
+	    *last < '0' || *last > '9')
+		return -1;
+
+	errno = 0;
+	lo = strtoul(first, &end, 10);
+	if (errno || *end || lo > 65535)
+		return -1;
+
+	errno = 0;
+	hi = strtoul(last, &end, 10);
+	if (errno || *end || hi > 65535)
+		return -1;
+
+	if (!(lo == 0 && hi == 0) &&
+	    (lo < 1024 || hi < lo))
+		return -1;
+
+	tcp_port_first = (unsigned int) lo;
+	tcp_port_last = (unsigned int) hi;
+	return 0;
+}
+
 /* ---- local functions ---- */
+
+/*
+ * Bind a TCP listener within the configured range.
+ * Preserve the original ephemeral allocation when disabled.
+ */
+static int
+bind_tcp_listener(int fd, struct sockaddr_in *sock)
+{
+	unsigned int port;
+
+	if (tcp_port_first == 0)
+		return bind(fd, (struct sockaddr *) sock, sizeof(*sock));
+
+	for (port = tcp_port_first; port <= tcp_port_last; port++) {
+		sock->sin_port = htons(port);
+
+		if (bind(fd, (struct sockaddr *) sock, sizeof(*sock)) == 0)
+			return 0;
+
+		if (errno != EADDRINUSE)
+			return -1;
+	}
+
+	errno = EADDRINUSE;
+	return -1;
+}
 
 /*
  * Create a datagram socket.
@@ -206,8 +266,7 @@ init_autoport()
 		show_error("init_autoport: socket() failed");
 		return;
 	}
-	if (bind(autofd, (struct sockaddr *) & autosock,
-		 sizeof(struct sockaddr_in)) < 0) {
+	if (bind_tcp_listener(autofd, &autosock) < 0) {
 		close(autofd);
 		autofd = -1;
 		show_error("init_autoport: bind() failed");
@@ -795,7 +854,7 @@ newsock(user)
 		show_error("newsock: socket() failed");
 		return -1;
 	}
-	if (bind(fd, (struct sockaddr *) & user->sock, sizeof(struct sockaddr_in)) < 0) {
+	if (bind_tcp_listener(fd, &user->sock) < 0) {
 		close(fd);
 		show_error("newsock: bind() failed");
 		return -1;

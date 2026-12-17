@@ -378,6 +378,7 @@ extern void lock_flags( /* flags */ );	/* comm.c */
 extern void unlock_flags();	/* comm.c */
 extern void rering_all();	/* comm.c */
 
+extern int set_tcp_port_range(const char *, const char *);
 extern void init_socket();	/* socket.c */
 extern void close_all();	/* socket.c */
 extern int send_dgram( /* user, type */ );	/* socket.c */
