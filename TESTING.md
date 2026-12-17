@@ -355,3 +355,17 @@ Interactive Docker regression test:
 
 The timeout applies to each UDP transaction, not to the
 complete multi-transaction invitation or cleanup operation.
+
+### Final Docker upgrade verification — 2026-12-17
+
+Upgraded an existing Docker installation from the committed
+source using the standard installation script.
+
+- Clean rebuild and installation: PASS
+- Existing TCP listener range preserved: PASS
+- Numbered binary backups created: PASS
+- Existing xinetd listener retained: PASS
+- Installed client verified against build output: PASS
+- Host-to-container conversation: PASS
+- Container-to-host conversation: PASS
+- Automatic invitations enabled on both clients: PASS
