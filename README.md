@@ -1,33 +1,75 @@
 # NewTalk
 
-NAT-aware UNIX talk services for modern Linux systems.
+**Classic UNIX talk for modern networks.**
 
-NewTalk is based on YTalk 3.3.0 and Netkit-NTalk 0.17.
+NewTalk modernizes YTalk 3.3.0 and Netkit-NTalk 0.17 for
+Linux systems operating behind conventional IPv4 NAT.
 
-## Goals
+It preserves the original UNIX talk experience:
 
-- Preserve compatibility with traditional UNIX talk clients.
-- Support static NAT without firewall protocol helpers.
-- Support configurable external addresses and port ranges.
-- Preserve normal operation on local networks.
-- Retain YTalk's multi-user conversation capabilities.
-- Preserve existing protocol semantics and security checks.
-- Minimize unnecessary changes and dependencies.
+    ytalk username@hostname
 
-## Scope
+No central messaging servers, cloud relays, VPNs, or
+protocol-specific firewall helpers are required.
 
-Initial development targets Linux and IPv4 networks using
-conventional NAT and configurable port forwarding.
+## Features
 
-Arbitrary NAT traversal and relay services are outside the
-initial project scope.
+- NAT-aware NTALK invitation handling
+- Configurable TCP listener port ranges
+- DNS-based public address configuration
+- Compatibility with traditional UNIX talk protocols
+- YTalk multi-user conversation support
+- Announcement rate limiting
+- Bounded invitation tables
+- Improved packet and terminal validation
+- Optional TCP Wrappers support
+- xinetd and systemd socket activation support
 
-## Status
+## Tested platforms
 
-Experimental. Upstream sources imported and checksum-verified.
-No functional modifications have been made.
-Not yet suitable for public Internet deployment.
+- Ubuntu 24.04 LTS (GCC 13.3.0)
+- Amazon Linux 2023 (GCC 11.5.0)
+
+Bidirectional Internet conversations between two independently
+NATed Linux systems were successfully verified on December 17, 2026.
+
+## Installation
+
+On Ubuntu:
+
+    sudo apt install build-essential cmake libncurses-dev libwrap0-dev
+    ./scripts/install.sh --nat
+
+On Amazon Linux 2023:
+
+    sudo dnf install gcc gcc-c++ make cmake ncurses-devel
+    ./scripts/install.sh --nat --without-tcp-wrappers
+
+See the deployment documentation for service activation
+and firewall configuration.
+
+## Scope and limitations
+
+NewTalk targets conventional IPv4 NAT with configurable
+port forwarding. It is not a general-purpose NAT traversal
+or relay service.
+
+The traditional NTALK protocol remains unauthenticated
+and unencrypted. NewTalk is experimental software, and
+security hardening does not eliminate all possible risks.
 
 ## Documentation
 
+- [Build instructions](BUILD.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Testing and verification](TESTING.md)
+- [Change history](CHANGELOG.md)
 - [Upstream sources](docs/UPSTREAM.md)
+
+## Acknowledgments
+
+NewTalk builds upon the work of the original BSD talk,
+Netkit-NTalk, YTalk, and Debian developers and maintainers.
+
+Original copyright and license notices are retained
+in the respective source trees.

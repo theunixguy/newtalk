@@ -48,10 +48,10 @@ Xinetd configuration:
     group       = tty
 
 Initiating client:
-    ytalk -h 127.0.0.1 'gsmeiers@127.0.0.1#pts/13'
+    ytalk -h 127.0.0.1 'localuser@127.0.0.1#pts/13'
 
 Responding client:
-    ytalk -h 127.0.0.1 gsmeiers@127.0.0.1
+    ytalk -h 127.0.0.1 localuser@127.0.0.1
 
 Result: PASS
 
