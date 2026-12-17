@@ -332,3 +332,26 @@ to be independently verified.
 
 Unbounded UDP transaction retries remain a separate reliability
 concern.
+
+### Bounded UDP transactions — 2026-12-17
+
+Replaced indefinite UDP transaction retries with three
+attempts of five seconds each, using monotonic deadlines.
+
+Loopback regression tests:
+
+- Unexpected response ignored: PASS
+- Subsequent valid response accepted: PASS
+- Nonresponding daemon handled: PASS
+- Exactly three transmission attempts: PASS
+- Observed timeout: 15.014 seconds
+
+Interactive Docker regression test:
+
+- Incoming notification: PASS
+- Connection establishment: PASS
+- Bidirectional conversation: PASS
+- Conversation termination: PASS
+
+The timeout applies to each UDP transaction, not to the
+complete multi-transaction invitation or cleanup operation.

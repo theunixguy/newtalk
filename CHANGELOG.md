@@ -86,3 +86,12 @@
   preservation and xinetd activation in Docker.
 - Verify interactive YTalk conversations between a Docker
   container and its Linux host with auto-invitations enabled.
+
+### UDP transaction reliability
+
+- Replace indefinite UDP retries with bounded attempts.
+- Use monotonic deadlines for response timeouts.
+- Prevent unexpected replies from extending the timeout.
+- Bound stale UDP response draining.
+- Validate response lengths and NTALK protocol version.
+- Add loopback UDP transaction regression tests.

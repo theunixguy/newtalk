@@ -330,8 +330,10 @@ sendit(addr, d)
 	int d;			/* daemon number */
 {
 	ssize_t n;
+	int attempt, received = 0;
 	struct sockaddr_in remote_daemon;
 	struct timeval tv;
+	struct timespec deadline, now;
 	char *rtype, *mtype;
 	fd_set sel;
 
@@ -372,7 +374,7 @@ sendit(addr, d)
 	/* flush any lingering input */
 
 	FD_ZERO(&sel);
-	for (;;) {
+	for (attempt = 0; attempt < 32; attempt++) {
 		tv.tv_sec = 0L;
 		tv.tv_usec = 0L;
 		FD_SET(talkd[d].fd, &sel);
@@ -389,47 +391,88 @@ sendit(addr, d)
 	}
 
 	/*
-	 * Now we need to send the actual packet.  Due to unreliability of
-	 * DGRAM sockets, we must resend the packet until we get a response
-	 * from the server.  Geez... two different daemons, both on
-	 * unreliable sockets, and maybe even different daemons on different
-	 * machines. Is *nothing* reliable anymore???
+	 * Allow for UDP packet loss without blocking indefinitely.
+	 * Unexpected replies must not extend the transaction deadline.
 	 */
-	do {
-		do {
-			n = sendto(talkd[d].fd, (char *) talkd[d].mptr, talkd[d].mlen,
-				   0, (struct sockaddr *) & remote_daemon, sizeof(remote_daemon));
-			if (n != (ssize_t)talkd[d].mlen) {
-				show_error("sendit: sendto() failed");
-				return -1;
-			}
-			tv.tv_sec = 5L;
-			tv.tv_usec = 0L;
-			FD_SET(talkd[d].fd, &sel);
-			if ((n = select(talkd[d].fd + 1, &sel, 0, 0, &tv)) < 0) {
-				show_error("sendit: first select() failed");
-				return -1;
-			}
-		} while (n <= 0);	/* ie: until we receive a reply */
+	for (attempt = 0; attempt < 3 && !received; attempt++) {
+		n = sendto(talkd[d].fd, (char *) talkd[d].mptr,
+			   talkd[d].mlen, 0,
+			   (struct sockaddr *) &remote_daemon,
+			   sizeof(remote_daemon));
+		if (n != (ssize_t)talkd[d].mlen) {
+			show_error("sendit: sendto() failed");
+			return -1;
+		}
 
-		do {
-			n = recv(talkd[d].fd, talkd[d].rptr, talkd[d].rlen, 0);
+		if (clock_gettime(CLOCK_MONOTONIC, &deadline) < 0) {
+			show_error("sendit: clock_gettime() failed");
+			return -1;
+		}
+		deadline.tv_sec += 5;
+
+		for (;;) {
+			if (clock_gettime(CLOCK_MONOTONIC, &now) < 0) {
+				show_error("sendit: clock_gettime() failed");
+				return -1;
+			}
+
+			tv.tv_sec = deadline.tv_sec - now.tv_sec;
+			tv.tv_usec = (deadline.tv_nsec - now.tv_nsec) / 1000;
+
+			if (tv.tv_usec < 0) {
+				tv.tv_sec--;
+				tv.tv_usec += 1000000;
+			}
+
+			if (tv.tv_sec < 0 ||
+			    (tv.tv_sec == 0 && tv.tv_usec == 0))
+				break;
+
+			FD_ZERO(&sel);
+			FD_SET(talkd[d].fd, &sel);
+
+			n = select(talkd[d].fd + 1, &sel, NULL, NULL, &tv);
 			if (n < 0) {
+				if (errno == EINTR)
+					continue;
+				show_error("sendit: select() failed");
+				return -1;
+			}
+			if (n == 0)
+				break;
+
+			memset(talkd[d].rptr, 0, talkd[d].rlen);
+			n = recv(talkd[d].fd, talkd[d].rptr,
+				 talkd[d].rlen, MSG_DONTWAIT | MSG_TRUNC);
+
+			if (n < 0) {
+				if (errno == EINTR || errno == EAGAIN)
+					continue;
 				show_error("sendit: recv() failed");
 				return -1;
 			}
+
+			if (n != (ssize_t)talkd[d].rlen &&
+			    !(d == otalk &&
+			      n == (ssize_t)talkd[d].rlen - 2))
+				continue;
+
 			if (*rtype != *mtype)
-				tv.tv_sec = 5L;
-			else
-				tv.tv_sec = 0L;
-			tv.tv_usec = 0L;
-			FD_SET(talkd[d].fd, &sel);
-			if ((n = select(talkd[d].fd + 1, &sel, 0, 0, &tv)) < 0) {
-				show_error("sendit: second select() failed");
-				return -1;
-			}
-		} while (n > 0 && *rtype != *mtype);
-	} while (*rtype != *mtype);
+				continue;
+
+			if (d == ntalk && nrsp.vers != TALK_VERSION)
+				continue;
+
+			received = 1;
+			break;
+		}
+	}
+
+	if (!received) {
+		errno = ETIMEDOUT;
+		show_error("sendit: talk daemon response timed out");
+		return -1;
+	}
 
 	/* WHEW */
 
