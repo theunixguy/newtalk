@@ -73,3 +73,9 @@ Netkit-NTalk, YTalk, and Debian developers and maintainers.
 
 Original copyright and license notices are retained
 in the respective source trees.
+
+## Project Maintainer
+
+**Garrett S. Meiers** — Creator and maintainer of NewTalk.
+
+See [Authors and Contributors](AUTHORS.md).
