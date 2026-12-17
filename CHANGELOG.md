@@ -17,3 +17,8 @@
 ### Fixed
 
 - Initialize daemon response structures before packet processing.
+
+- Fixed an inherited use-after-free bug in talkd's invitation
+  expiration routine.
+- Added regression testing for multiple expired invitations
+  while preserving newer invitations.

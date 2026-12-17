@@ -145,3 +145,11 @@ The test launcher was enhanced to reproduce inetd-style
 daemon spawning following normal idle exits.
 
 All six automated NAT regression tests continued to pass.
+
+### Invitation expiration regression — 2026-12-17
+
+- Expired invitations correctly return NOT_HERE.
+- Multiple expired entries are safely removed.
+- Newer invitations remain available.
+- Daemon survives invitation expiration.
+- All seven NAT laboratory tests passed.

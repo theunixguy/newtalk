@@ -255,4 +255,25 @@ start_daemon
 probe "$server" leave 10.78.0.2 caller callee 10.78.0.2 62001
 probe "$peer" lookup 198.51.100.1 callee caller 10.78.0.2 62001
 
+if [[ ${1:-} == --expiry ]]; then
+    echo "=== Test 7: Invitation expiration ==="
+
+    probe "$server" leave 10.78.0.2 oldcaller1 oldcallee1 10.78.0.2 62001
+    probe "$server" leave 10.78.0.2 oldcaller2 oldcallee2 10.78.0.2 62002
+
+    echo "Waiting 35 seconds..."
+    sleep 35
+
+    probe "$server" leave 10.78.0.2 freshcaller freshcallee 10.78.0.2 62003
+
+    echo "Waiting another 27 seconds..."
+    sleep 27
+
+    probe "$peer" lookup 198.51.100.1 oldcallee1 oldcaller1 0.0.0.0 0 --not-here
+    probe "$peer" lookup 198.51.100.1 oldcallee2 oldcaller2 0.0.0.0 0 --not-here
+    probe "$peer" lookup 198.51.100.1 freshcallee freshcaller 10.78.0.2 62003
+
+    echo "PASS: Expired invitations removed, newer invitation preserved"
+fi
+
 echo "=== All NAT laboratory tests passed ==="

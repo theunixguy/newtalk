@@ -33,7 +33,11 @@ parser.add_argument("sender", type=username)
 parser.add_argument("recipient", type=username)
 parser.add_argument("address")
 parser.add_argument("port", type=int)
+parser.add_argument("--not-here", action="store_true")
 args = parser.parse_args()
+
+if args.not_here and args.operation != "lookup":
+    parser.error("--not-here requires a lookup operation")
 
 operation = LEAVE_INVITE if args.operation == "leave" else LOOK_UP
 
@@ -69,8 +73,14 @@ version, kind, answer, _, invite_id, family, port, address, _, _ = \
 
 address = socket.inet_ntoa(address)
 
-if version != 1 or kind != operation or answer != SUCCESS:
+expected_answer = 1 if args.not_here else SUCCESS
+
+if version != 1 or kind != operation or answer != expected_answer:
     sys.exit(f"FAIL: version={version} type={kind} answer={answer}")
+
+if args.not_here:
+    print("PASS: expired invitation returned NOT_HERE")
+    sys.exit(0)
 
 if operation == LOOK_UP:
     if family != socket.AF_INET or (address, port) != (args.address, args.port):
