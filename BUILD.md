@@ -62,3 +62,15 @@ Known compiler warnings in talkd/process.c:
 These warnings require review before Internet deployment.
 
 No NewTalk-specific source modifications have been made.
+
+### Building without TCP Wrappers
+
+For distributions without libwrap development packages:
+
+    cmake -S netkit-ntalk -B build/netkit-ntalk-nowrap \
+        -DNEWTALK_USE_TCP_WRAPPERS=OFF
+
+    cmake --build build/netkit-ntalk-nowrap
+
+Access restrictions are managed through the system or network
+firewall when TCP Wrappers support is disabled.

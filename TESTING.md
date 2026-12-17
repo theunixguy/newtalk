@@ -241,3 +241,9 @@ Leak detection was enabled for the unit tests and disabled
 during daemon integration testing.
 
 YTalk itself was not sanitizer-instrumented in these tests.
+
+### Optional TCP Wrappers support — 2026-12-17
+
+- Default build with TCP Wrappers: PASS
+- Build without TCP Wrappers: PASS
+- All eight NAT laboratory tests without TCP Wrappers: PASS

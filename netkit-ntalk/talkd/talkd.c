@@ -58,14 +58,16 @@ char talkd_rcsid[] =
 #include <time.h>
 #include <errno.h>
 #include <unistd.h>
-/*#include <stdio.h>*/
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <netdb.h>
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <paths.h>
+#ifdef HAVE_TCP_WRAPPERS
 #include <tcpd.h>
+#endif
 #include "prot_talkd.h"
 #include "proto.h"
 
@@ -305,12 +307,16 @@ do_one_packet(void)
 	const char *theirip;
 
 	struct sockaddr_in sn;
+#ifdef HAVE_TCP_WRAPPERS
 	struct sockaddr_in server_sin;
+#endif
 	int cc;
 	socklen_t addrlen;
  	int theirport;
 
+#ifdef HAVE_TCP_WRAPPERS
 	struct request_info request;
+#endif
 
 	signal(SIGALRM, timeout);
 	alarm(TIMEOUT);
@@ -362,6 +368,7 @@ do_one_packet(void)
 	theirip = inet_ntoa(sn.sin_addr);
 	mp = (CTL_MSG *)inbuf;
 
+#ifdef HAVE_TCP_WRAPPERS
 	addrlen = sizeof(server_sin);
 	if (getsockname(0, (struct sockaddr *)&server_sin, &addrlen)<0) {
 		syslog(LOG_WARNING, "getsockname: %s", strerror(errno));
@@ -387,6 +394,14 @@ do_one_packet(void)
 	alarm(TIMEOUT);
 	strncpy(theirhost, eval_hostinfo(request.client), sizeof(theirhost));
 	theirhost[sizeof(theirhost)-1] = 0;
+#else
+	/* Firewall policy controls access when libwrap is disabled. */
+	snprintf(theirhost, sizeof(theirhost), "%s", theirip);
+
+	if (!quiet)
+		syslog(LOG_INFO, "connect from %s", theirhost);
+#endif
+
 
 	/*
 	 * Try to straighten out bad packets.

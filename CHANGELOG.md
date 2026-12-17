@@ -61,3 +61,7 @@
 - Allow an alternate daemon executable in the NAT laboratory.
 - Validate hardened daemon with AddressSanitizer and
   UndefinedBehaviorSanitizer.
+
+- Make TCP Wrappers support optional at build time.
+- Retain TCP Wrappers support in the default build.
+- Use numeric caller addresses when built without TCP Wrappers.
