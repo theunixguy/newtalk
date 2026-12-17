@@ -115,3 +115,33 @@ interactive YTalk conversation across NAT remains to be tested.
 Reproduce with:
 
     sudo bash tests/nat-lab.sh
+
+## Test 005 - Interactive YTalk conversation through NAT
+
+Date: 2026-12-17
+Topology: Isolated network namespace NAT laboratory
+
+Initiating client:
+- YTalk with TCP range 62000-62007
+- Private IP: 10.78.0.2
+- Public IP: 198.51.100.1
+
+Responding client:
+- YTalk with default ephemeral allocation
+- IP: 198.51.100.2
+
+Results:
+- Remote invitation delivered successfully.
+- Interactive YTalk connection established.
+- Private endpoint: 10.78.0.2:62001
+- Public endpoint: 198.51.100.1:62001
+- External endpoint: 198.51.100.2:51182
+
+Both established sockets were independently verified using ss.
+
+Result: PASS
+
+The test launcher was enhanced to reproduce inetd-style
+daemon spawning following normal idle exits.
+
+All six automated NAT regression tests continued to pass.

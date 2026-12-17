@@ -15,11 +15,14 @@ peer="newtalk-peer-$$"
 
 created=()
 daemon_pid=""
+peer_daemon_pid=""
 tcp_pid=""
 hosts_created=0
 
 tmp=$(mktemp -d)
 hostsdir="/etc/netns/$server"
+peer_hostsdir="/etc/netns/$peer"
+peer_hosts_created=0
 
 cleanup() {
     if [[ -n "$tcp_pid" ]]; then
@@ -32,12 +35,21 @@ cleanup() {
         wait "$daemon_pid" 2>/dev/null || true
     fi
 
+    if [[ -n "$peer_daemon_pid" ]]; then
+        kill "$peer_daemon_pid" 2>/dev/null || true
+        wait "$peer_daemon_pid" 2>/dev/null || true
+    fi
+
     for ns in "${created[@]}"; do
         ip netns del "$ns" 2>/dev/null || true
     done
 
     if [[ $hosts_created -eq 1 ]]; then
         rm -rf -- "$hostsdir"
+    fi
+
+    if [[ $peer_hosts_created -eq 1 ]]; then
+        rm -rf -- "$peer_hostsdir"
     fi
 
     rm -rf -- "$tmp"
@@ -150,6 +162,38 @@ stop_daemon() {
 echo "=== Starting NAT-aware daemon ==="
 
 start_daemon -N 198.51.100.1 -P 62000-62007
+
+if [[ ${1:-} == --interactive ]]; then
+    mkdir "$peer_hostsdir"
+    peer_hosts_created=1
+    cp "$hostsdir/hosts" "$peer_hostsdir/hosts"
+
+    ip netns exec "$peer" python3 \
+        "$root/tests/ntalk-inetd.py" "$tmp/in.ntalkd" &
+
+    peer_daemon_pid=$!
+
+    for ((i=0; i<50; i++)); do
+        kill -0 "$peer_daemon_pid" 2>/dev/null || exit 1
+
+        if ip netns exec "$peer" ss -H -lun 'sport = :518' | grep -q .; then
+            break
+        fi
+        sleep 0.1
+    done
+
+    ip netns exec "$peer" ss -H -lun 'sport = :518' | grep -q .
+
+    echo "=== Interactive NAT laboratory ready ==="
+    echo "Server namespace: $server"
+    echo "Server private IP: 10.78.0.2"
+    echo "Server public IP: 198.51.100.1"
+    echo "Peer namespace: $peer"
+    echo "Peer IP: 198.51.100.2"
+    echo
+    read -r -p "Exit both clients, then press Enter to clean up: " _
+    exit 0
+fi
 
 echo "=== Test 1: Register private invitation ==="
 

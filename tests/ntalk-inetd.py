@@ -4,7 +4,10 @@
 import grp
 import os
 import pwd
+import select
+import signal
 import socket
+import subprocess
 import sys
 
 if len(sys.argv) < 2:
@@ -22,14 +25,42 @@ gid = grp.getgrnam("tty").gr_gid
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.bind(("0.0.0.0", 518))
 
-# Reproduce the socket descriptors supplied by inetd.
-os.dup2(sock.fileno(), 0)
-os.dup2(sock.fileno(), 1)
-sock.close()
-
-# Never execute the experimental daemon as root.
+# Drop privileges before starting any daemon.
 os.setgroups([])
 os.setgid(gid)
 os.setuid(uid)
 
-os.execv(sys.argv[1], sys.argv[1:])
+child = None
+
+
+def stop(signum, frame):
+    raise SystemExit(0)
+
+
+signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGINT, stop)
+
+try:
+    while True:
+        # Wait for an incoming request, just like inetd.
+        select.select([sock], [], [])
+
+        child = subprocess.Popen(
+            sys.argv[1:],
+            stdin=sock,
+            stdout=sock
+        )
+
+        status = child.wait()
+        child = None
+
+        if status != 0:
+            sys.exit(f"talkd exited with status {status}")
+
+        # A normal idle exit returns us to the listening state.
+finally:
+    if child is not None and child.poll() is None:
+        child.terminate()
+        child.wait()
+
+    sock.close()
