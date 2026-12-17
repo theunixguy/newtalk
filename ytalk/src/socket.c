@@ -467,6 +467,59 @@ sendit(addr, d)
 }
 
 /*
+ * Validate discovery responses before registering a daemon.
+ * An error packet in a different protocol is not proof of support.
+ */
+static int
+valid_discovery_reply(int d, const unsigned char *reply, size_t len)
+{
+    unsigned int answer;
+    size_t offset;
+    u_short family, port;
+
+    if (d == ntalk) {
+        if (len != sizeof(CTL_RESPONSE42) ||
+            reply[0] != TALK_VERSION || reply[1] != LOOK_UP)
+            return 0;
+        answer = reply[2];
+    } else if (d == otalk) {
+        /* Preserve compatibility with unpadded legacy responses. */
+        if ((len != sizeof(CTL_RESPONSE) &&
+             len != sizeof(CTL_RESPONSE) - 2) ||
+            reply[0] != LOOK_UP)
+            return 0;
+        answer = reply[1];
+    } else {
+        return 0;
+    }
+
+    if (answer > 8)
+        return 0;
+
+    /* Non-success answers do not contain a connection address. */
+    if (answer != 0)
+        return 1;
+
+    /*
+     * A successful lookup must provide a usable IPv4 socket.
+     * Some legacy daemons omit two bytes of alignment padding.
+     */
+    offset = len - sizeof(BSD42_SOCK);
+    for (;;) {
+        memcpy(&family, reply + offset, sizeof(family));
+        memcpy(&port, reply + offset + 2, sizeof(port));
+
+        if (family == htons(AF_INET) && port != 0)
+            return 1;
+
+        if (d != otalk || offset != 8)
+            return 0;
+
+        offset -= 2;
+    }
+}
+
+/*
  * find_daemon() locates the talk daemon(s) on a machine and determines what
  * version(s) of the daemon are running.
  */
@@ -546,15 +599,18 @@ find_daemon(addr)
 			for (d = 1; d <= daemons; d++)
 				if (FD_ISSET(talkd[d].fd, &sel)) {
 					int r;
+					unsigned char reply[sizeof(CTL_RESPONSE42) + 1];
 
-					r = recv(talkd[d].fd, errstr, talkd[d].rlen, 0);
+					r = recv(talkd[d].fd, reply, sizeof(reply), 0);
 					if (r < 0) {
 						if (errno == EINTR || errno == ECONNREFUSED)
 							continue;
 						else
 							show_error("find_daemon: recv() failed");
+						continue;
 					}
-					out |= (1 << d);
+					if (valid_discovery_reply(d, reply, (size_t)r))
+						out |= (1 << d);
 				}
 			tv.tv_sec = 0L;
 			tv.tv_usec = 500000L;	/* give the other daemon a

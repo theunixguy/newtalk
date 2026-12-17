@@ -279,3 +279,56 @@ Ubuntu 24.04, GCC 13.3.0:
 Inherited YTalk compiler warnings remain.
 Amazon Linux builds were verified manually, but the automated
 installer has not yet been independently tested there.
+
+### Clean Docker installation — 2026-12-17
+
+Environment: Ubuntu 24.04 LTS disposable Docker containers,
+using bridge networking without host directory mounts,
+privileged mode, or published ports.
+
+Installer tests:
+
+- Fresh installation with NAT listener configuration: PASS
+- Installation without NAT configuration: PASS
+- Reinstallation with existing custom TCP range: PASS
+- Existing configuration preserved byte-for-byte: PASS
+- Numbered binary backups verified byte-for-byte: PASS
+- Installation without TCP Wrappers: PASS
+- No unintended talk service activation: PASS
+
+Service tests:
+
+- xinetd activation of installed NTALK daemon: PASS
+- Daemon running as nobody:tty: PASS
+- LEAVE_INVITE protocol request: PASS
+- LOOK_UP protocol request: PASS
+
+### Legacy daemon discovery regression — 2026-12-17
+
+An interactive conversation between a Docker container and
+the Linux host exposed an inherited YTalk discovery bug.
+
+An incompatible response on UDP port 517 was incorrectly
+recognized as evidence of legacy talk protocol support.
+The automatic invitation transaction then retried indefinitely,
+preventing acceptance of an established TCP connection.
+
+Disabling auto-invitations temporarily resolved the stall.
+
+After validating daemon discovery responses:
+
+- Interactive conversation without disabling auto-invitations: PASS
+- Valid NTALK discovery: PASS
+- Incompatible daemon response rejected: PASS
+- Legacy discovery response formats: PASS
+- Aligned legacy lookup: PASS
+- Unpadded legacy lookup: PASS
+- Invalid response lengths rejected: PASS
+- Invalid response answer rejected: PASS
+
+Legacy response formats were tested using synthetic structures.
+Interoperability with an original historical talk daemon remains
+to be independently verified.
+
+Unbounded UDP transaction retries remain a separate reliability
+concern.

@@ -74,3 +74,15 @@
 - Add a portable build-and-install script.
 - Support optional global NAT listener configuration.
 - Preserve existing global port settings and back up binaries.
+
+### Additional compatibility fixes
+
+- Validate daemon discovery response lengths, types and answers.
+- Validate IPv4 connection addresses in successful lookup replies.
+- Prevent incompatible daemon responses from causing incorrect
+  legacy protocol detection.
+- Add daemon discovery regression tests.
+- Verify clean installation, reinstallation, configuration
+  preservation and xinetd activation in Docker.
+- Verify interactive YTalk conversations between a Docker
+  container and its Linux host with auto-invitations enabled.
