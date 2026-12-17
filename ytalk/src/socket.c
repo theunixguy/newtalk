@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Allocate TCP listeners from an optional configured port range.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * src/socket.c
  * socket functions
  *

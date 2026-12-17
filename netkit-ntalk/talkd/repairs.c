@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Initialize legacy protocol conversion structures.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * Copyright 1998 David A. Holland.
  * All rights reserved.
  *

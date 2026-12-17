@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Add NAT-aware responses, packet validation and optional libwrap support.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
  *

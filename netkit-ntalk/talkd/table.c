@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Fix invitation expiration and bound invitation table resources.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
  *

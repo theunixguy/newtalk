@@ -1,3 +1,6 @@
+# NewTalk modifications: 2026-12-17
+# Make TCP Wrappers support an optional build dependency.
+
 
 include_directories(BEFORE "../include/")
 

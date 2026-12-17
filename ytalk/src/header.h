@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Declare configurable TCP listener port range support.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * src/header.h
  *
  * YTalk

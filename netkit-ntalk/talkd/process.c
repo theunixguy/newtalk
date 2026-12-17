@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Harden terminal selection and limit announcement rates.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * Copyright (c) 1983 Regents of the University of California.
  * All rights reserved.
  *

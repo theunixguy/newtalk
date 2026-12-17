@@ -1,4 +1,10 @@
 /*
+ * NewTalk modifications: 2026-12-17
+ * Parse and validate the tcp-port-range configuration directive.
+ * Original copyright and license terms remain unchanged.
+ */
+
+/*
  * src/rc.c
  * runtime configuration parser
  *
