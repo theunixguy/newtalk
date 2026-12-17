@@ -97,3 +97,29 @@ Build talkd:
     cmake --build build/netkit-ntalk-nowrap --parallel 2
 
 Both applications build successfully with GCC 11.5.0.
+
+## Installation script
+
+Ubuntu 24.04 build dependencies:
+
+    sudo apt install build-essential cmake libncurses-dev libwrap0-dev
+
+Install NewTalk for use behind NAT:
+
+    ./scripts/install.sh --nat
+
+For Amazon Linux 2023, install the appropriate development
+packages and run:
+
+    ./scripts/install.sh --nat --without-tcp-wrappers
+
+For installation without a configured NAT port range:
+
+    ./scripts/install.sh
+
+The script builds as a normal user and uses sudo only for
+installation. It preserves existing global port configuration
+and backs up previously installed local binaries.
+
+Service activation and firewall configuration are performed
+separately using docs/DEPLOYMENT.md.

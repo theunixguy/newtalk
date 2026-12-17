@@ -265,3 +265,17 @@ Source revision tested: 4cc8728.
 - No VPN, relay, or firewall ALG required.
 
 Initial external tests used source-restricted firewall rules.
+
+### Installation script — 2026-12-17
+
+Ubuntu 24.04, GCC 13.3.0:
+
+- Fresh out-of-tree YTalk build: PASS
+- Fresh out-of-tree talkd build: PASS
+- Installation of both binaries: PASS
+- Existing global TCP port configuration preserved: PASS
+- Installed client version check: PASS
+
+Inherited YTalk compiler warnings remain.
+Amazon Linux builds were verified manually, but the automated
+installer has not yet been independently tested there.

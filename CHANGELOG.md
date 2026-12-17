@@ -70,3 +70,7 @@
 - Verified systemd socket activation without xinetd.
 - Achieved successful bidirectional Internet conversations
   between two hosts behind independent NAT devices.
+
+- Add a portable build-and-install script.
+- Support optional global NAT listener configuration.
+- Preserve existing global port settings and back up binaries.
