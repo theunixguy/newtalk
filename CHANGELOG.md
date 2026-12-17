@@ -26,3 +26,10 @@
 - Fixed hostname resolution inside the NAT test laboratory.
 - Verified interactive conversations in both NAT directions.
 - Verified clean conversation termination.
+
+### Security hardening
+
+- Initialize incoming packet buffers before reception.
+- Discard incomplete headers and oversized UDP datagrams.
+- Initialize temporary legacy protocol conversion structures.
+- Add packet-length validation regression tests.

@@ -167,3 +167,12 @@ A startup delay was traced to sudo attempting to resolve
 the system hostname inside the isolated namespaces.
 Adding the dynamically determined hostname to the laboratory
 hosts file resolved the delay without application changes.
+
+### Packet validation — 2026-12-17
+
+- Empty UDP datagram: PASS
+- Incomplete UDP header: PASS
+- Oversized UDP datagram: PASS
+- Invitation table preserved after invalid input: PASS
+- Daemon continued responding to valid requests: PASS
+- All eight NAT laboratory regression tests passed.

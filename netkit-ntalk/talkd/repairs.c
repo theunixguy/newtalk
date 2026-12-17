@@ -197,6 +197,7 @@ static int probe_otalk_packet(char *buf, size_t len, size_t maxlen,
 		return -1;
 	}
 
+	memset(&m, 0, sizeof(m));
 	m.vers = TALK_VERSION;
 	m.type = otp.type;
 	m.answer = 0;

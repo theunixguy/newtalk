@@ -258,8 +258,33 @@ start_daemon
 probe "$server" leave 10.78.0.2 caller callee 10.78.0.2 62001
 probe "$peer" lookup 198.51.100.1 callee caller 10.78.0.2 62001
 
+echo "=== Test 7: Packet length validation ==="
+
+ip netns exec "$server" python3 -c '
+import socket
+
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+    s.settimeout(1)
+    s.connect(("10.78.0.2", 518))
+
+    for length in (0, 1, 169):
+        s.send(bytes(length))
+
+        try:
+            s.recv(256)
+        except socket.timeout:
+            print(f"PASS: Invalid datagram of {length} bytes discarded")
+        else:
+            raise RuntimeError(
+                f"Unexpected response to {length}-byte datagram"
+            )
+'
+
+# Verify the daemon remains responsive and retains its state.
+probe "$peer" lookup 198.51.100.1 callee caller 10.78.0.2 62001
+
 if [[ ${1:-} == --expiry ]]; then
-    echo "=== Test 7: Invitation expiration ==="
+    echo "=== Test 8: Invitation expiration ==="
 
     probe "$server" leave 10.78.0.2 oldcaller1 oldcallee1 10.78.0.2 62001
     probe "$server" leave 10.78.0.2 oldcaller2 oldcallee2 10.78.0.2 62002

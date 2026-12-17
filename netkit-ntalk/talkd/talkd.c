@@ -314,8 +314,11 @@ do_one_packet(void)
 
 	signal(SIGALRM, timeout);
 	alarm(TIMEOUT);
+	memset(inbuf, 0, sizeof(inbuf));
 	addrlen = sizeof(sn);
-	cc = recvfrom(0, inbuf, sizeof(inbuf), 0,
+
+	/* On Linux, MSG_TRUNC reports the original datagram length. */
+	cc = recvfrom(0, inbuf, sizeof(inbuf), MSG_TRUNC,
 		      (struct sockaddr *)&sn, &addrlen);
 	if (cc<0) {
 		if (errno==EINTR || errno==EAGAIN) {
@@ -330,6 +333,10 @@ do_one_packet(void)
 	 * trash input will cause us to be restarted if we exit.
 	 */
 	lastmsgtime = time(NULL);
+
+	/* Discard incomplete headers and oversized datagrams. */
+	if (cc < 2 || (size_t)cc > sizeof(inbuf))
+		return;
 
 	if (addrlen!=sizeof(sn)) {
 		syslog(LOG_WARNING, "recvfrom: bogus address length");
