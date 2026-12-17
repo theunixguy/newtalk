@@ -247,3 +247,21 @@ YTalk itself was not sanitizer-instrumented in these tests.
 - Default build with TCP Wrappers: PASS
 - Build without TCP Wrappers: PASS
 - All eight NAT laboratory tests without TCP Wrappers: PASS
+
+### First successful Internet deployment — 2026-12-17
+
+Source revision tested: 4cc8728.
+
+- Ubuntu 24.04 LTS workstation behind MikroTik RouterOS NAT.
+- Amazon Linux 2023 cloud instance behind AWS public IPv4 NAT.
+- xinetd on Ubuntu and systemd socket activation on Amazon Linux.
+- SELinux remained enforcing on Amazon Linux.
+- UDP 518 reachable in both directions.
+- External-to-private and private-to-external invitations: PASS.
+- Real-time bidirectional text exchange: PASS.
+- Standard ytalk user@host syntax: PASS.
+- Configured TCP listener range: PASS.
+- MikroTik UDP and TCP destination NAT counters verified.
+- No VPN, relay, or firewall ALG required.
+
+Initial external tests used source-restricted firewall rules.

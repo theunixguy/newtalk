@@ -74,3 +74,26 @@ For distributions without libwrap development packages:
 
 Access restrictions are managed through the system or network
 firewall when TCP Wrappers support is disabled.
+
+### Amazon Linux 2023
+
+Verified build dependencies:
+
+    sudo dnf install -y gcc gcc-c++ make cmake ncurses-devel
+
+Build YTalk:
+
+    mkdir -p build/ytalk
+    cd build/ytalk
+    ../../ytalk/configure --prefix=/usr/local
+    make -j2
+    cd ../..
+
+Build talkd:
+
+    cmake -S netkit-ntalk -B build/netkit-ntalk-nowrap \
+        -DNEWTALK_USE_TCP_WRAPPERS=OFF
+
+    cmake --build build/netkit-ntalk-nowrap --parallel 2
+
+Both applications build successfully with GCC 11.5.0.

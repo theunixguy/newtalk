@@ -65,3 +65,8 @@
 - Make TCP Wrappers support optional at build time.
 - Retain TCP Wrappers support in the default build.
 - Use numeric caller addresses when built without TCP Wrappers.
+
+- Verified native builds on Amazon Linux 2023.
+- Verified systemd socket activation without xinetd.
+- Achieved successful bidirectional Internet conversations
+  between two hosts behind independent NAT devices.
