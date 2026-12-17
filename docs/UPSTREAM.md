@@ -25,3 +25,18 @@ retained under upstream/.
 Manifest PGP signatures have not been independently verified.
 
 The original upstream copyright and license notices are retained.
+
+## Debian maintenance patches
+
+Netkit-NTalk 0.17-18 Debian patch series:
+
+- old-debian-patches.patch
+- use-cmake-as-buildsystem.patch
+- use-cmake-as-buildsystem-debian-extras.patch
+
+All three patches were applied without conflicts on 2026-12-17.
+
+The Debian patch archive was SHA-256 verified against its
+corresponding source manifest.
+
+These changes precede all NewTalk-specific modifications.
