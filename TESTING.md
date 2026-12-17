@@ -183,3 +183,11 @@ hosts file resolved the delay without application changes.
 - Explicit terminal with mesg y: PASS (notification delivered)
 - Nonexistent explicit terminal: PASS (NOT_HERE)
 - Original utmp string-handling compiler warnings resolved.
+
+### Terminal notification hardening — 2026-12-17
+
+- Compilation successful.
+- Previous ignored-write compiler warning resolved.
+- External incoming notification delivered successfully.
+- Traditional announcement appearance preserved.
+- Blocked terminal and partial-write conditions not yet tested.

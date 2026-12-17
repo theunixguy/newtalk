@@ -73,7 +73,7 @@ char ann_rcsid[] =
  * Note that we don't need to let through tabs or newlines here.
  */
 static int safechar(int ch) {
-    if (ch>127 || ch<32) ch = '?';
+    if (ch>=127 || ch<32) ch = '?';
     return ch;
 }
 
@@ -87,7 +87,7 @@ static int safechar(int ch) {
  * try to keep the message in one piece if the recipient
  * is in, say, vi at the time.
  */
-static void
+static int
 print_mesg(int fd, CTL_MSG *request, const char *remote_machine)
 {
 	struct timeval clocc;
@@ -99,12 +99,16 @@ print_mesg(int fd, CTL_MSG *request, const char *remote_machine)
 	char *bptr, *lptr;
 	int i, j, max_size;
 	time_t footime;
+	size_t remaining;
+	ssize_t written;
 
 	i = 0;
 	max_size = 0;
 	gettimeofday(&clocc, &zone);
 	footime = clocc.tv_sec;
 	localclock = localtime(&footime);
+	if (localclock == NULL)
+		return FAILED;
 	snprintf(line_buf[i], N_CHARS, " ");
 	sizes[i] = strlen(line_buf[i]);
 	max_size = max(max_size, sizes[i]);
@@ -145,7 +149,19 @@ print_mesg(int fd, CTL_MSG *request, const char *remote_machine)
 		*(bptr++) = '\n';
 	}
 	*bptr = 0;
-	write(fd, big_buf, strlen(big_buf));
+	/* Never wait indefinitely for terminal output. */
+	bptr = big_buf;
+	remaining = strlen(big_buf);
+	while (remaining > 0) {
+		written = write(fd, bptr, remaining);
+		if (written < 0 && errno == EINTR)
+			continue;
+		if (written <= 0)
+			return FAILED;
+		bptr += written;
+		remaining -= (size_t)written;
+	}
+	return SUCCESS;
 }
 
 /*
@@ -156,26 +172,30 @@ static int
 announce_proc(CTL_MSG *request, const char *remote_machine)
 {
 	char full_tty[32];
-	int fd;
+	int fd, n, result;
 	struct stat stbuf;
 
-	snprintf(full_tty, sizeof(full_tty), "%s/%s", _PATH_DEV, 
-		 request->r_tty);
-	if (access(full_tty, F_OK) != 0)
+	n = snprintf(full_tty, sizeof(full_tty), "%s/%s",
+		     _PATH_DEV, request->r_tty);
+	if (n < 0 || (size_t)n >= sizeof(full_tty))
 		return FAILED;
-	fd = open(full_tty, O_WRONLY|O_NOCTTY);
-	if (fd<0) {
-		return (PERMISSION_DENIED);
+
+	fd = open(full_tty, O_WRONLY | O_NOCTTY |
+		  O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
+	if (fd < 0)
+		return PERMISSION_DENIED;
+
+	if (fstat(fd, &stbuf) < 0 ||
+	    !S_ISCHR(stbuf.st_mode) ||
+	    !isatty(fd) ||
+	    !(stbuf.st_mode & 020)) {
+		close(fd);
+		return PERMISSION_DENIED;
 	}
-	if (fstat(fd, &stbuf) < 0) {
-		return (PERMISSION_DENIED);
-	}
-	if ((stbuf.st_mode&020) == 0) {
-		return (PERMISSION_DENIED);
-	}
-	print_mesg(fd, request, remote_machine);
+
+	result = print_mesg(fd, request, remote_machine);
 	close(fd);
-	return SUCCESS;
+	return result;
 }
 
 int

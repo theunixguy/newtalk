@@ -39,3 +39,10 @@
 - Require exact matches for explicitly requested terminals.
 - Check message permissions during explicit terminal selection.
 - Reject non-character devices during terminal selection.
+
+- Use nonblocking terminal notification writes.
+- Validate opened terminal devices with fstat and isatty.
+- Reject final-component symbolic links when opening terminals.
+- Handle partial and failed writes.
+- Close terminal descriptors on error.
+- Filter the ASCII DEL character from notifications.
