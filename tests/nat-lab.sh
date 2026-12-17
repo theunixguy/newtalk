@@ -7,7 +7,14 @@ if [[ $EUID -ne 0 ]]; then
 fi
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-binary="$root/build/netkit-ntalk-debian/talkd/in.ntalkd"
+binary="${NEWTALK_TALKD_BINARY:-$root/build/netkit-ntalk-debian/talkd/in.ntalkd}"
+
+if [[ ! -f "$binary" || ! -x "$binary" ]]; then
+    echo "Invalid daemon executable: $binary" >&2
+    exit 1
+fi
+
+echo "=== Daemon executable: $binary ==="
 
 server="newtalk-server-$$"
 router="newtalk-router-$$"

@@ -57,3 +57,7 @@
 - Maintain entry accounting across deletion and expiration.
 - Return a protocol failure instead of terminating on allocation failure.
 - Prevent terminal announcements when invitation insertion fails.
+
+- Allow an alternate daemon executable in the NAT laboratory.
+- Validate hardened daemon with AddressSanitizer and
+  UndefinedBehaviorSanitizer.

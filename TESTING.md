@@ -219,3 +219,25 @@ Live notification rate-limit integration testing remains pending.
 - All eight NAT laboratory tests passed.
 
 Existing diagnostic logging write warnings remain in print.c.
+
+### Sanitizer testing — 2026-12-17
+
+Compiler: GCC 13.3.0, Ubuntu 24.04
+Instrumentation:
+- AddressSanitizer
+- UndefinedBehaviorSanitizer
+- Frame pointers retained
+
+Results:
+- All eight NAT laboratory tests: PASS
+- All four announcement rate-limit unit tests: PASS
+- All six invitation table unit tests: PASS
+- Interactive external notification: PASS
+- Interactive YTalk conversation: PASS
+- Conversation termination: PASS
+
+No runtime sanitizer diagnostics were observed.
+Leak detection was enabled for the unit tests and disabled
+during daemon integration testing.
+
+YTalk itself was not sanitizer-instrumented in these tests.
