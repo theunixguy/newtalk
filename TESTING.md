@@ -82,3 +82,36 @@ Results:
 - Configured and default-mode clients communicated successfully.
 
 Result: PASS
+
+## Test 004 - Isolated NAT laboratory
+
+Date: 2026-12-17
+Platform: Ubuntu 24.04 LTS
+Tools: iproute2 6.1.0, nftables 1.0.9, Python 3.12.3
+
+Test topology:
+- Server: 10.78.0.2
+- NAT public address: 198.51.100.1
+- External peer: 198.51.100.2
+- Forwarded TCP ports: 62000-62007
+- Forwarded UDP port: 518
+
+Results:
+- Private invitation registration: PASS
+- Internal lookup returns 10.78.0.2:62001: PASS
+- External lookup returns 198.51.100.1:62001: PASS
+- Out-of-range port remains untranslated: PASS
+- TCP data exchange through NAT: PASS
+- NAT-disabled lookup preserves original address: PASS
+
+Result: All six tests passed.
+
+The test exercises actual Linux network namespaces, routing,
+nftables DNAT and an unprivileged Netkit daemon.
+
+This verifies protocol-level NAT behavior. An end-to-end
+interactive YTalk conversation across NAT remains to be tested.
+
+Reproduce with:
+
+    sudo bash tests/nat-lab.sh

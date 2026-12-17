@@ -62,6 +62,8 @@ char talkd_rcsid[] =
 #include <stdlib.h>
 #include <string.h>
 #include <netdb.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <paths.h>
 #include <tcpd.h>
 #include "prot_talkd.h"
@@ -81,6 +83,139 @@ static time_t lastmsgtime;
 static char *program_invocation_short_name;
 #endif
 static int quiet;
+
+/* Optional NAT configuration. */
+static const char *nat_hostname;
+static u_int32_t nat_public_addr;
+static unsigned int nat_port_first;
+static unsigned int nat_port_last;
+
+static int
+parse_nat_ports(const char *value)
+{
+	unsigned long first, last;
+	char *end;
+
+	if (*value < '0' || *value > '9')
+		return -1;
+
+	errno = 0;
+	first = strtoul(value, &end, 10);
+	if (errno || *end != '-' || first < 1024 || first > 65535)
+		return -1;
+
+	value = end + 1;
+	if (*value < '0' || *value > '9')
+		return -1;
+
+	errno = 0;
+	last = strtoul(value, &end, 10);
+	if (errno || *end || last < first || last > 65535)
+		return -1;
+
+	nat_port_first = first;
+	nat_port_last = last;
+	return 0;
+}
+
+static int
+resolve_nat_address(void)
+{
+	struct addrinfo hints, *result;
+	u_int32_t addr;
+	int rc;
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	hints.ai_socktype = SOCK_STREAM;
+
+	rc = getaddrinfo(nat_hostname, NULL, &hints, &result);
+	if (rc != 0) {
+		syslog(LOG_ERR, "NAT hostname %s: %s",
+		       nat_hostname, gai_strerror(rc));
+		return -1;
+	}
+
+	nat_public_addr =
+	    ((struct sockaddr_in *)result->ai_addr)->sin_addr.s_addr;
+	freeaddrinfo(result);
+
+	addr = ntohl(nat_public_addr);
+	if (addr == 0 || (addr >> 24) == 127 ||
+	    addr >= 0xe0000000U) {
+		syslog(LOG_ERR, "Invalid NAT public IPv4 address");
+		return -1;
+	}
+
+	return 0;
+}
+
+/*
+ * Determine whether a peer belongs to a directly connected
+ * IPv4 network. Preserve normal behavior if detection fails.
+ */
+static int
+is_local_peer(u_int32_t addr)
+{
+	struct ifaddrs *interfaces, *ifa;
+	u_int32_t local_addr, mask;
+	int local = 0;
+
+	if ((ntohl(addr) >> 24) == 127)
+		return 1;
+
+	if (getifaddrs(&interfaces) != 0) {
+		syslog(LOG_WARNING, "getifaddrs: %s", strerror(errno));
+		return -1;
+	}
+
+	for (ifa = interfaces; ifa != NULL; ifa = ifa->ifa_next) {
+		if (!(ifa->ifa_flags & IFF_UP) ||
+		    ifa->ifa_addr == NULL ||
+		    ifa->ifa_netmask == NULL ||
+		    ifa->ifa_addr->sa_family != AF_INET ||
+		    ifa->ifa_netmask->sa_family != AF_INET)
+			continue;
+
+		local_addr =
+		    ((struct sockaddr_in *)ifa->ifa_addr)->sin_addr.s_addr;
+		mask =
+		    ((struct sockaddr_in *)ifa->ifa_netmask)->sin_addr.s_addr;
+
+		if (mask != 0 && (addr & mask) == (local_addr & mask)) {
+			local = 1;
+			break;
+		}
+	}
+
+	freeifaddrs(interfaces);
+	return local;
+}
+
+/*
+ * Rewrite only successful external invitation lookups.
+ * The stored invitation and its original validation are unchanged.
+ */
+static void
+rewrite_nat_response(CTL_RESPONSE *response, u_int32_t peer)
+{
+	unsigned int port;
+
+	if (nat_hostname == NULL ||
+	    response->type != LOOK_UP ||
+	    response->answer != SUCCESS ||
+	    response->addr.ta_family != htons(AF_INET))
+		return;
+
+	port = ntohs(response->addr.ta_port);
+	if (port < nat_port_first || port > nat_port_last)
+		return;
+
+	if (is_local_peer(peer) != 0)
+		return;
+
+	response->addr.ta_addr = nat_public_addr;
+}
 
 static void
 timeout(int ignore)
@@ -319,6 +454,7 @@ do_one_packet(void)
 
 	memset(&response, 0, sizeof(response));
 	process_request(mp, &response, theirhost);
+	rewrite_nat_response(&response, sn.sin_addr.s_addr);
 
 	/* can block here, is this what I want? */
 	send_packet(&response, &sn, quirk);
@@ -351,13 +487,36 @@ main(int argc, char *argv[])
 		syslog(LOG_ERR, "chdir: %s: %s", _PATH_DEV, strerror(errno));
 		exit(1);
 	}
-	while ((ch = getopt(argc, argv, "dpq"))!=-1) {
+	while ((ch = getopt(argc, argv, "dpqN:P:"))!=-1) {
 		switch (ch) {
 		    case 'd': do_debug=1; break;
 		    case 'p': do_badpackets=1; break;
 		    case 'q': quiet=1; break;
+		    case 'N':
+			nat_hostname = optarg;
+			break;
+		    case 'P':
+			if (parse_nat_ports(optarg) < 0) {
+				syslog(LOG_ERR, "Invalid NAT TCP port range");
+				exit(1);
+			}
+			break;
+		    default:
+			exit(1);
 		}
 	}
+	if ((nat_hostname == NULL) != (nat_port_first == 0)) {
+		syslog(LOG_ERR, "NAT mode requires both -N and -P");
+		exit(1);
+	}
+	if (nat_hostname != NULL) {
+		if (resolve_nat_address() < 0)
+			exit(1);
+
+		syslog(LOG_INFO, "NAT enabled: %s, TCP ports %u-%u",
+		       nat_hostname, nat_port_first, nat_port_last);
+	}
+
 	set_debug(do_debug, do_badpackets);
 
 	for (;;) {

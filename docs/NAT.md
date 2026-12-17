@@ -37,7 +37,7 @@ No changes to TALK or NTALK packet formats.
 Peers behind NAT may require their own compatible configuration.
 Legacy daemon UDP reply behavior requires separate testing.
 
-The client listener feature is implemented. Daemon address rewriting remains planned.
+Both client port allocation and daemon address rewriting are implemented.
 
 ## Client configuration
 
@@ -58,7 +58,7 @@ UDP control sockets are unaffected.
 
 ## Daemon configuration design
 
-Proposed optional arguments:
+Optional arguments:
 
     -N talk.example.org -P 62000-62007
 
@@ -75,3 +75,15 @@ No site-specific addresses, hostnames or port ranges may
 be hardcoded into the implementation.
 
 NAT rewriting remains disabled by default.
+
+## Implementation status
+
+Core NAT behavior has passed all six isolated laboratory tests.
+
+The configured hostname is resolved during daemon startup.
+Directly connected IPv4 networks are detected automatically.
+
+A hostname should resolve to a single externally reachable
+IPv4 address.
+
+No changes to the traditional NTALK wire protocol were needed.

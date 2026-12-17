@@ -9,3 +9,11 @@
 - Strict port range validation and collision handling.
 - Preservation of original ephemeral allocation by default.
 - Documented build and functional test baselines.
+- Optional NAT-aware talkd response translation.
+- Automatic directly connected IPv4 network detection.
+- Public IPv4 addresses and DNS hostname configuration.
+- Reproducible network namespace NAT integration tests.
+
+### Fixed
+
+- Initialize daemon response structures before packet processing.
