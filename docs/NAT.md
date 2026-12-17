@@ -55,3 +55,23 @@ To explicitly restore default ephemeral port allocation:
     tcp-port-range 0 0
 
 UDP control sockets are unaffected.
+
+## Daemon configuration design
+
+Proposed optional arguments:
+
+    -N talk.example.org -P 62000-62007
+
+-N accepts a public IPv4 address or DNS hostname.
+-P specifies the forwarded TCP listener port range.
+
+The daemon will discover directly connected IPv4 networks
+using getifaddrs().
+
+DNS hostnames allow dynamic DNS services without depending
+on a particular router manufacturer or external IP service.
+
+No site-specific addresses, hostnames or port ranges may
+be hardcoded into the implementation.
+
+NAT rewriting remains disabled by default.
