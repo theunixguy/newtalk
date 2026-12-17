@@ -153,3 +153,17 @@ All six automated NAT regression tests continued to pass.
 - Newer invitations remain available.
 - Daemon survives invitation expiration.
 - All seven NAT laboratory tests passed.
+
+### Bidirectional interactive NAT testing — 2026-12-17
+
+- Private-to-external conversation: PASS
+- External-to-private conversation: PASS
+- Incoming terminal notification: PASS
+- Interactive text exchange: PASS
+- Clean conversation termination: PASS
+- Near-instantaneous connection establishment: PASS
+
+A startup delay was traced to sudo attempting to resolve
+the system hostname inside the isolated namespaces.
+Adding the dynamically determined hostname to the laboratory
+hosts file resolved the delay without application changes.

@@ -101,6 +101,9 @@ cat > "$hostsdir/hosts" <<'HOSTS'
 198.51.100.2 lab-peer
 HOSTS
 
+# Resolve the unchanged system hostname inside each namespace.
+printf '127.0.1.1 %s\n' "$(hostname)" >> "$hostsdir/hosts"
+
 echo "=== Configuring simulated NAT router ==="
 
 ip netns exec "$router" sysctl -qw net.ipv4.ip_forward=1

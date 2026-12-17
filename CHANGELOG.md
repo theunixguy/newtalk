@@ -22,3 +22,7 @@
   expiration routine.
 - Added regression testing for multiple expired invitations
   while preserving newer invitations.
+
+- Fixed hostname resolution inside the NAT test laboratory.
+- Verified interactive conversations in both NAT directions.
+- Verified clean conversation termination.
