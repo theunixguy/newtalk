@@ -33,3 +33,9 @@
 - Discard incomplete headers and oversized UDP datagrams.
 - Initialize temporary legacy protocol conversion structures.
 - Add packet-length validation regression tests.
+
+- Safely handle fixed-width utmp terminal names.
+- Enforce NTALK terminal name length bounds.
+- Require exact matches for explicitly requested terminals.
+- Check message permissions during explicit terminal selection.
+- Reject non-character devices during terminal selection.

@@ -103,6 +103,9 @@ check_tty_perms(const char *tty, time_t *atime)
 	if (stat(tty, &statb) != 0) {
 		return FAILED;
 	}
+	if (!S_ISCHR(statb.st_mode)) {
+		return FAILED;
+	}
 	if (!(statb.st_mode & 020)) {
 		return PERMISSION_DENIED;
 	}
@@ -117,38 +120,50 @@ static int
 find_user(const char *name, char *tty)
 {
 	struct utmp *uptr;
-	int found=0, ok=0, ret;
+	int found = 0, ok = 0, ret;
 	time_t best_time = 0, this_time;
-	char besttty[PATH_MAX];
+	char besttty[TTY_SIZE] = "";
+	char ut_tty[sizeof(uptr->ut_line) + 1];
 
-	*besttty = 0;
 	setutent();
-	while ((uptr = getutent())!=NULL) {
+	while ((uptr = getutent()) != NULL) {
 #ifdef USER_PROCESS
-		if (uptr->ut_type!=USER_PROCESS) continue;
+		if (uptr->ut_type != USER_PROCESS)
+			continue;
 #endif
-		ret = check_one_utmp(uptr, name);
-		if (ret!=SUCCESS) {
-			/* wrong user */
+		if (check_one_utmp(uptr, name) != SUCCESS)
 			continue;
-		}
-		if (*tty && !strcmp(tty, uptr->ut_line)) {
-			/* asked for a tty, found it */
+
+		/* ut_line is a fixed-width field, not necessarily a string. */
+		memcpy(ut_tty, uptr->ut_line, sizeof(uptr->ut_line));
+		ut_tty[sizeof(uptr->ut_line)] = '\0';
+
+		if (!*ut_tty || strlen(ut_tty) >= TTY_SIZE)
+			continue;
+
+		/* An explicitly requested terminal must match exactly. */
+		if (*tty && strcmp(tty, ut_tty) != 0)
+			continue;
+
+		ret = check_tty_perms(ut_tty, &this_time);
+
+		if (*tty) {
 			endutent();
-			return SUCCESS;
+			return ret;
 		}
-		ret = check_tty_perms(uptr->ut_line, &this_time);
-		if (ret != SUCCESS) {
-			found = 1; /* but don't set ok */
+
+		found = 1;
+		if (ret != SUCCESS)
 			continue;
-		}
-		found = ok = 1;
-		if (this_time > best_time) {
+
+		ok = 1;
+		if (!*besttty || this_time > best_time) {
 			best_time = this_time;
-			strcpy(besttty, uptr->ut_line);
+			strcpy(besttty, ut_tty);
 		}
 	}
 	endutent();
+
 	strcpy(tty, besttty);
 	return !found ? NOT_HERE : (!ok ? PERMISSION_DENIED : SUCCESS);
 }

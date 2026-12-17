@@ -176,3 +176,10 @@ hosts file resolved the delay without application changes.
 - Invitation table preserved after invalid input: PASS
 - Daemon continued responding to valid requests: PASS
 - All eight NAT laboratory regression tests passed.
+
+### Terminal validation — 2026-12-17
+
+- Explicit terminal with mesg n: PASS (permission denied)
+- Explicit terminal with mesg y: PASS (notification delivered)
+- Nonexistent explicit terminal: PASS (NOT_HERE)
+- Original utmp string-handling compiler warnings resolved.
