@@ -65,6 +65,8 @@ security hardening does not eliminate all possible risks.
 - [Testing and verification](TESTING.md)
 - [Change history](CHANGELOG.md)
 - [Upstream sources](docs/UPSTREAM.md)
+- [NAT architecture](docs/NAT.md)
+- [Licensing](LICENSE.md)
 
 ## Acknowledgments
 

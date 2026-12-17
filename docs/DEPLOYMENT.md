@@ -1,4 +1,4 @@
-# Deployment Plan
+# Deployment Guide
 
 Initial target: modern Linux systems.
 
@@ -41,6 +41,10 @@ listener ports must match the firewall forwarding configuration.
 
 ### xinetd service
 
+On Ubuntu, install xinetd if it is not already installed:
+
+    sudo apt install xinetd
+
 Example file: /etc/xinetd.d/ntalk
 
     service ntalk
@@ -59,6 +63,11 @@ Example file: /etc/xinetd.d/ntalk
 
 Replace talk.example.net with the local network's actual public
 DNS hostname or public IPv4 address.
+
+After saving the xinetd configuration:
+
+    sudo systemctl enable --now xinetd
+    sudo systemctl reload xinetd
 
 ### systemd socket activation
 
@@ -90,11 +99,39 @@ File: /etc/systemd/system/newtalk-ntalk.service
     StandardError=journal
     NoNewPrivileges=yes
 
-Create the dedicated service account before enabling the socket.
+If the dedicated service account does not exist, create it:
+
+    sudo useradd --system --user-group --no-create-home \
+        --home-dir /nonexistent --shell /sbin/nologin newtalk
+
+After saving both systemd unit files:
+
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now newtalk-ntalk.socket
+
 Do not run the daemon as root.
+Use either xinetd or systemd socket activation, not both.
 
 For initial local testing, use 127.0.0.1 instead of 0.0.0.0
 in the listener configuration.
+
+### Verify service operation
+
+    sudo ss -lunp '( sport = :518 )'
+
+Confirm that the intended service is listening on UDP port 518.
+
+### Operation without NAT
+
+For installations not requiring NAT translation, omit both
+the -N and -P daemon arguments. Install without --nat if a
+fixed TCP listener range is not required.
+
+### Dynamic DNS
+
+The configured public hostname is resolved when talkd starts.
+A running daemon must be restarted to immediately pick up a
+changed public address.
 
 ### Firewall requirements
 
@@ -124,6 +161,14 @@ the existing forward filter permits the intended traffic.
 No protocol-specific NAT helper is required.
 
 ### Normal usage
+
+To accept incoming terminal notifications, verify the login
+session and enable messages on the intended terminal:
+
+    who
+    mesg y
+
+To initiate or answer a conversation:
 
     ytalk username@hostname
 

@@ -22,7 +22,7 @@ Resulting executable:
 
     build/ytalk/src/ytalk
 
-## Baseline results
+## Historical YTalk build baseline
 
 2026-12-17: Original YTalk compiled and linked successfully
 without source modifications.
@@ -30,7 +30,8 @@ without source modifications.
 Compiler warnings include ignored write() return values
 and potential format string truncation.
 
-Runtime testing has not yet been performed.
+Runtime testing had not yet been performed at this baseline.
+See TESTING.md for subsequent functional and Internet testing.
 
 ## Netkit-NTalk 0.17-18
 
@@ -48,7 +49,7 @@ Resulting executables:
     build/netkit-ntalk-debian/talk/netkit-ntalk
     build/netkit-ntalk-debian/talkd/in.ntalkd
 
-## Netkit baseline results
+## Historical Netkit build baseline
 
 2026-12-17: Built successfully using GCC 13.3.0 and
 the Debian 0.17-18 patch series.
@@ -59,9 +60,9 @@ Known compiler warnings in talkd/process.c:
 - strcmp() reading a potentially non-null-terminated ut_line.
 - strcpy() reading a potentially non-null-terminated ut_line.
 
-These warnings require review before Internet deployment.
-
-No NewTalk-specific source modifications have been made.
+These warnings were identified before NewTalk-specific changes.
+Subsequent terminal validation improvements are documented in
+CHANGELOG.md and TESTING.md.
 
 ### Building without TCP Wrappers
 
