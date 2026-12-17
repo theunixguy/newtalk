@@ -237,3 +237,38 @@ The client requires no additional NAT-related command-line options.
 NewTalk preserves the original unauthenticated, unencrypted
 NTALK protocol. Security hardening and resource limits do not
 provide cryptographic authentication or confidentiality.
+
+### Troubleshooting desktop terminal notifications
+
+Modern terminal emulators, including GNOME Terminal, may
+not register terminal sessions in the UNIX utmp database.
+
+A user may therefore receive "not logged in" or "refusing
+messages" errors even when terminal messages are enabled.
+
+Check the current terminal:
+
+    tty
+    who
+    mesg
+
+If the terminal is missing from the who output, enabling
+messages alone will not resolve the problem.
+
+On Ubuntu, an alternative is xterm:
+
+    sudo apt install xterm
+    xterm +ut &
+
+Inside the new xterm window:
+
+    mesg y
+    who
+
+The terminal should now appear in the login database
+and be eligible to receive talk notifications.
+
+SSH login sessions also register in utmp.
+
+By default, talkd selects one eligible terminal rather
+than broadcasting notifications to every terminal.
